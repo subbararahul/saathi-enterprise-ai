@@ -1,0 +1,5 @@
+NovaTech Solutions - Manager Review Guide
+
+The manager workflow reference label is ORCHID-42.
+
+This label is used for the manager workflow demonstration.

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Leave Requests | Saathi
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "sidebar.html" %}
+
+    <main class="leave-main">
+
+        <div class="leave-content">
+
+            <header class="requests-heading">
+
+                <div>
+
+                    <h1>My leave requests</h1>
+
+                    <p>
+                        View and track your leave applications.
+                    </p>
+
+                </div>
+
+                <a
+                    href="{{ url_for('workspace.leave_requests') }}"
+                    class="secondary-button"
+                >
+                    Refresh requests
+                </a>
+
+            </header>
+
+            {% if result.get("ok") %}
+
+                <div class="requests-summary">
+
+                    <div class="requests-summary-card">
+
+                        <span>Pending</span>
+
+                        <strong class="count-pending">
+                            {{ result.counts.pending }}
+                        </strong>
+
+                    </div>
+
+                    <div class="requests-summary-card">
+
+                        <span>Approved</span>
+
+                        <strong class="count-approved">
+                            {{ result.counts.approved }}
+                        </strong>
+
+                    </div>
+
+                    <div class="requests-summary-card">
+
+                        <span>Rejected</span>
+
+                        <strong class="count-rejected">
+                            {{ result.counts.rejected }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <section class="leave-panel">
+
+                    <h2>Application history</h2>
+
+                    <p class="requests-total">
+
+                        Total requests:
+                        {{ result.total_requests }}
+
+                    </p>
+
+                    {% if result.requests %}
+
+                        <div class="requests-table-wrapper">
+
+                            <table class="requests-table">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Request ID</th>
+                                        <th>Leave type</th>
+                                        <th>Start date</th>
+                                        <th>End date</th>
+                                        <th>Days</th>
+                                        <th>Status</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    {% for item in result.requests %}
+
+                                        <tr>
+
+                                            <td class="request-id-cell">
+
+                                                {{ item.request_id }}
+
+                                            </td>
+
+                                            <td>
+                                                {{ item.leave_type | title }}
+                                            </td>
+
+                                            <td>
+                                                {{ item.start_date }}
+                                            </td>
+
+                                            <td>
+                                                {{ item.end_date }}
+                                            </td>
+
+                                            <td>
+                                                {{ item.days }}
+                                            </td>
+
+                                            <td>
+
+                                                <span class="request-status status-{{ item.status }}">
+
+                                                    {{ item.status | title }}
+
+                                                </span>
+
+                                            </td>
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    {% else %}
+
+                        <p>No leave applications found.</p>
+
+                    {% endif %}
+
+                </section>
+
+            {% else %}
+
+                <section class="leave-panel">
+
+                    <div class="error-message">
+
+                        {{ result.get("message", "Unable to retrieve leave requests.") }}
+
+                    </div>
+
+                </section>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

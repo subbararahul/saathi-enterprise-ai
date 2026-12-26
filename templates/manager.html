@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+
+{% block title %}
+Manager Workspace | Saathi
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "sidebar.html" %}
+
+    <main class="leave-main">
+
+        <div class="leave-content">
+
+            <header class="leave-heading">
+
+                <h1>Manager workspace</h1>
+
+                <p>
+                    Review and manage your team's leave applications.
+                </p>
+
+            </header>
+
+            {% if review_result and review_result.get("ok") and review_result.get("stage") == "preview" %}
+
+                {% set preview = review_result.preview %}
+
+                <section class="leave-panel">
+
+                    <span class="leave-pending-label">
+
+                        Awaiting manager confirmation
+
+                    </span>
+
+                    <h2>Review leave decision</h2>
+
+                    <dl class="leave-details">
+
+                        <div>
+
+                            <dt>Employee</dt>
+
+                            <dd>
+                                {{ preview.employee_name }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Employee ID</dt>
+
+                            <dd>
+                                {{ preview.employee_id }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Request ID</dt>
+
+                            <dd class="leave-request-id">
+                                {{ preview.request_id }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Leave type</dt>
+
+                            <dd>
+                                {{ preview.leave_type | title }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Start date</dt>
+
+                            <dd>
+                                {{ preview.start_date }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>End date</dt>
+
+                            <dd>
+                                {{ preview.end_date }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Requested days</dt>
+
+                            <dd>
+                                {{ preview.requested_days }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Selected decision</dt>
+
+                            <dd>
+                                {{ preview.decision | title }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Balance before decision</dt>
+
+                            <dd>
+                                {{ preview.balance_before }} days
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Balance after decision</dt>
+
+                            <dd>
+                                {{ preview.balance_after }} days
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                    <div class="leave-notice">
+
+                        Your decision has not been submitted yet.
+                        Review the details before confirming.
+                        This preview expires after five minutes.
+
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('workspace.manager_confirmation') }}"
+                        class="leave-confirm-actions"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="ticket"
+                            value="{{ review_result.ticket }}"
+                        >
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="confirm"
+                            class="{% if preview.decision == 'reject' %}manager-reject-button{% else %}primary-button{% endif %}"
+                        >
+
+                            Confirm {{ preview.decision | title }}
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="cancel"
+                            class="secondary-button"
+                        >
+
+                            Cancel review
+
+                        </button>
+
+                    </form>
+
+                </section>
+
+            {% elif review_result %}
+
+                <section class="leave-panel">
+
+                    {% if review_result.get("ok") %}
+
+                        <div class="leave-success">
+
+                            <h2>Manager decision completed</h2>
+
+                            <p>
+                                {{ review_result.get("message", "Review completed.") }}
+                            </p>
+
+                        </div>
+
+                        <dl class="leave-details">
+
+                            <div>
+
+                                <dt>Request ID</dt>
+
+                                <dd class="leave-request-id">
+
+                                    {{ review_result.request_id }}
+
+                                </dd>
+
+                            </div>
+
+                            <div>
+
+                                <dt>Employee</dt>
+
+                                <dd>
+
+                                    {{ review_result.employee_name }}
+
+                                </dd>
+
+                            </div>
+
+                            <div>
+
+                                <dt>Application status</dt>
+
+                                <dd>
+
+                                    {{ review_result.status | title }}
+
+                                </dd>
+
+                            </div>
+
+                            <div>
+
+                                <dt>Remaining leave balance</dt>
+
+                                <dd>
+
+                                    {{ review_result.remaining_balance }} days
+
+                                </dd>
+
+                            </div>
+
+                        </dl>
+
+                    {% else %}
+
+                        <div class="leave-notice">
+
+                            <h2>Review result</h2>
+
+                            <p>
+                                {{ review_result.get("message", review_result.get("error", "Unable to complete review.")) }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if review_result.get("request_audit_warning") %}
+
+                        <div class="leave-notice">
+
+                            {{ review_result.request_audit_warning }}
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if review_result.get("audit_recorded") is sameas false %}
+
+                        <div class="leave-notice">
+
+                            Audit recording could not be confirmed.
+                            Check the request status before retrying.
+
+                        </div>
+
+                    {% endif %}
+
+                    <a
+                        href="{{ url_for('workspace.manager') }}"
+                        class="secondary-button manager-back-link"
+                    >
+
+                        Back to manager workspace
+
+                    </a>
+
+                </section>
+
+            {% else %}
+
+                <section class="leave-panel">
+
+                    <h2>Search team member</h2>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('workspace.manager') }}"
+                        class="manager-search-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <div class="leave-field manager-search-field">
+
+                            <label for="employee_id">
+
+                                Employee ID
+
+                            </label>
+
+                            <input
+                                type="text"
+                                id="employee_id"
+                                name="employee_id"
+                                placeholder="EMP001"
+                                maxlength="11"
+                                required
+                            >
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+
+                            View requests
+
+                        </button>
+
+                    </form>
+
+                </section>
+
+                {% if team_result %}
+
+                    {% if team_result.get("ok") %}
+
+                        <section class="leave-panel manager-results">
+
+                            <h2>
+
+                                {{ team_result.employee_name }}
+                                — {{ team_result.employee_id }}
+
+                            </h2>
+
+                            <div class="requests-summary">
+
+                                <div class="requests-summary-card">
+
+                                    <span>Pending</span>
+
+                                    <strong class="count-pending">
+
+                                        {{ team_result.counts.pending }}
+
+                                    </strong>
+
+                                </div>
+
+                                <div class="requests-summary-card">
+
+                                    <span>Approved</span>
+
+                                    <strong class="count-approved">
+
+                                        {{ team_result.counts.approved }}
+
+                                    </strong>
+
+                                </div>
+
+                                <div class="requests-summary-card">
+
+                                    <span>Rejected</span>
+
+                                    <strong class="count-rejected">
+
+                                        {{ team_result.counts.rejected }}
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            {% if team_result.requests %}
+
+                                <div class="requests-table-wrapper">
+
+                                    <table class="requests-table">
+
+                                        <thead>
+
+                                            <tr>
+
+                                                <th>Leave type</th>
+                                                <th>Start date</th>
+                                                <th>End date</th>
+                                                <th>Days</th>
+                                                <th>Status</th>
+                                                <th>Review</th>
+
+                                            </tr>
+
+                                        </thead>
+
+                                        <tbody>
+
+                                            {% for item in team_result.requests %}
+
+                                                <tr>
+
+                                                    <td>
+                                                        {{ item.leave_type | title }}
+                                                    </td>
+
+                                                    <td>
+                                                        {{ item.start_date }}
+                                                    </td>
+
+                                                    <td>
+                                                        {{ item.end_date }}
+                                                    </td>
+
+                                                    <td>
+                                                        {{ item.days }}
+                                                    </td>
+
+                                                    <td>
+
+                                                        <span class="request-status status-{{ item.status }}">
+
+                                                            {{ item.status | title }}
+
+                                                        </span>
+
+                                                    </td>
+
+                                                    <td>
+
+                                                        {% if item.status == "pending" %}
+
+                                                            <form
+                                                                method="POST"
+                                                                action="{{ url_for('workspace.manager_review') }}"
+                                                                class="manager-row-actions"
+                                                            >
+
+                                                                <input
+                                                                    type="hidden"
+                                                                    name="csrf_token"
+                                                                    value="{{ csrf_token() }}"
+                                                                >
+
+                                                                <input
+                                                                    type="hidden"
+                                                                    name="request_id"
+                                                                    value="{{ item.request_id }}"
+                                                                >
+
+                                                                <button
+                                                                    type="submit"
+                                                                    name="decision"
+                                                                    value="approve"
+                                                                    class="manager-approve-button"
+                                                                >
+
+                                                                    Approve
+
+                                                                </button>
+
+                                                                <button
+                                                                    type="submit"
+                                                                    name="decision"
+                                                                    value="reject"
+                                                                    class="manager-reject-button"
+                                                                >
+
+                                                                    Reject
+
+                                                                </button>
+
+                                                            </form>
+
+                                                        {% else %}
+
+                                                            <span class="manager-processed">
+
+                                                                Processed
+
+                                                            </span>
+
+                                                        {% endif %}
+
+                                                    </td>
+
+                                                </tr>
+
+                                            {% endfor %}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            {% else %}
+
+                                <p>No leave applications found.</p>
+
+                            {% endif %}
+
+                        </section>
+
+                    {% else %}
+
+                        <section class="leave-panel manager-results">
+
+                            <div class="error-message">
+
+                                {{ team_result.get("message", "Unable to retrieve team requests.") }}
+
+                            </div>
+
+                        </section>
+
+                    {% endif %}
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Saathi Enterprise AI | Assistant
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "sidebar.html" %}
+
+    <main class="dashboard-main">
+
+        <div class="topbar">
+
+            <span class="muted">
+
+                AI Assistant
+
+            </span>
+
+            <span class="authenticated">
+
+                Authenticated
+
+            </span>
+
+        </div>
+
+        <h1>Ask Saathi</h1>
+
+        <p class="muted">
+
+            Your AI workplace assistant.
+
+        </p>
+
+
+        <section class="services-card chat-card">
+
+            {% if result and result.ok %}
+
+                <div class="chat-message user-message">
+
+                    <div class="message-label">You</div>
+
+                    <div>{{ result.question }}</div>
+
+                </div>
+
+                <div class="chat-message saathi-message">
+
+                    <div class="message-label">
+
+                        Saathi
+
+                    </div>
+
+                    <div class="answer-text">
+
+                        {{ result.answer }}
+
+                    </div>
+
+                    <div class="source-note">
+
+                        {% if result.route == "rag" %}
+
+                            Company knowledge assistant
+
+                        {% elif result.route == "hr" %}
+
+                            HR service via MCP
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% elif result and not result.ok %}
+
+                <div class="error-message">
+
+                    {{ result.message }}
+
+                </div>
+
+            {% else %}
+
+                <div class="chat-welcome">
+
+                    <div class="assistant-avatar">S</div>
+
+                    <h2>How can I help you?</h2>
+
+                    <p class="muted">
+
+                        Ask an enterprise question using
+                        natural language.
+
+                    </p>
+
+                    <div class="example-questions">
+
+                        <p>
+                            What is the annual leave policy?
+                        </p>
+
+                        <p>
+                            What is my leave balance?
+                        </p>
+
+                        <p>
+                            What is the business meal allowance?
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <form
+                method="POST"
+                action="{{ url_for('workspace.assistant') }}"
+                class="question-form"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <label for="question">
+
+                    Your question
+
+                </label>
+
+                <textarea
+                    id="question"
+                    name="question"
+                    rows="3"
+                    maxlength="2000"
+                    placeholder="Ask Saathi a workplace question..."
+                    required
+                ></textarea>
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                >
+
+                    Send question
+
+                </button>
+
+                {% if result
+                   and result.remaining is defined
+                   and result.remaining is not none %}
+
+                    <p class="source-note">
+
+                        Request allowance remaining:
+                        {{ result.remaining }}
+
+                    </p>
+
+                {% endif %}
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

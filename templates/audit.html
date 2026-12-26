@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+
+{% block title %}
+Security Centre | Saathi
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "sidebar.html" %}
+
+    <main class="leave-main">
+
+        <div class="leave-content audit-content">
+
+            <header class="leave-heading">
+
+                <h1>Security Centre</h1>
+
+                <p>
+                    Monitor audit activity and investigate security events.
+                </p>
+
+            </header>
+
+            <!-- Quick report selection -->
+
+            <section class="leave-panel audit-controls">
+
+                <form
+                    method="POST"
+                    action="{{ url_for('security.audit_dashboard') }}"
+                    class="audit-quick-actions"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        name="mode"
+                        value="summary"
+                        class="audit-tab {% if report.get('mode') == 'summary' %}audit-tab-active{% endif %}"
+                    >
+
+                        Summary
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        name="mode"
+                        value="recent"
+                        class="audit-tab {% if report.get('mode') == 'recent' %}audit-tab-active{% endif %}"
+                    >
+
+                        Recent events
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        name="mode"
+                        value="incidents"
+                        class="audit-tab {% if report.get('mode') == 'incidents' %}audit-tab-active{% endif %}"
+                    >
+
+                        Security incidents
+
+                    </button>
+
+                </form>
+
+                <!-- Structured audit filters -->
+
+                <form
+                    method="POST"
+                    action="{{ url_for('security.audit_dashboard') }}"
+                    class="audit-filter-form"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <div class="leave-field">
+
+                        <label for="audit-mode">
+
+                            Filter by
+
+                        </label>
+
+                        <select
+                            id="audit-mode"
+                            name="mode"
+                            required
+                        >
+
+                            <option value="event"
+                                {% if report.get('mode') == 'event' %}selected{% endif %}>
+                                Event type
+                            </option>
+
+                            <option value="outcome"
+                                {% if report.get('mode') == 'outcome' %}selected{% endif %}>
+                                Outcome
+                            </option>
+
+                            <option value="actor"
+                                {% if report.get('mode') == 'actor' %}selected{% endif %}>
+                                Actor ID
+                            </option>
+
+                            <option value="subject"
+                                {% if report.get('mode') == 'subject' %}selected{% endif %}>
+                                Subject ID
+                            </option>
+
+                            <option value="trace"
+                                {% if report.get('mode') == 'trace' %}selected{% endif %}>
+                                Trace ID
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="leave-field audit-filter-value">
+
+                        <label for="audit-value">
+
+                            Filter value
+
+                        </label>
+
+                        <input
+                            id="audit-value"
+                            name="value"
+                            type="text"
+                            list="audit-values"
+                            maxlength="64"
+                            placeholder="LOGIN, denied, EMP001 or trace ID"
+                            value="{{ report.get('value') or '' }}"
+                            required
+                        >
+
+                        <datalist id="audit-values">
+
+                            {% for event_type in allowed_events %}
+
+                                <option value="{{ event_type }}"></option>
+
+                            {% endfor %}
+
+                            {% for outcome in allowed_outcomes %}
+
+                                <option value="{{ outcome }}"></option>
+
+                            {% endfor %}
+
+                        </datalist>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+
+                        Search audit records
+
+                    </button>
+
+                </form>
+
+            </section>
+
+            {% if report.get("ok") %}
+
+                <!-- Overall audit summary -->
+
+                {% if report.summary is not none %}
+
+                    <div class="audit-summary-grid">
+
+                        <div class="requests-summary-card">
+
+                            <span>Total audit events</span>
+
+                            <strong>
+
+                                {{ report.total_events }}
+
+                            </strong>
+
+                        </div>
+
+                        <div class="requests-summary-card">
+
+                            <span>Successful events</span>
+
+                            <strong class="count-approved">
+
+                                {{ report.summary.success }}
+
+                            </strong>
+
+                        </div>
+
+                        <div class="requests-summary-card">
+
+                            <span>Incident events</span>
+
+                            <strong class="count-rejected">
+
+                                {{ report.incident_events }}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <section class="leave-panel audit-breakdown">
+
+                        <h2>Outcome breakdown</h2>
+
+                        <div class="audit-outcome-grid">
+
+                            {% for outcome, count in report.summary | dictsort %}
+
+                                <div class="audit-outcome-item">
+
+                                    <span>
+
+                                        {{ outcome | title }}
+
+                                    </span>
+
+                                    <strong>
+
+                                        {{ count }}
+
+                                    </strong>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+                <!-- Audit record table -->
+
+                <section class="leave-panel audit-records">
+
+                    {% if report.mode == "trace" %}
+
+                        <h2>Trace investigation</h2>
+
+                    {% elif report.mode == "incidents" %}
+
+                        <h2>Security incident events</h2>
+
+                    {% else %}
+
+                        <h2>Audit records</h2>
+
+                    {% endif %}
+
+                    {% if report.value %}
+
+                        <div class="audit-current-filter">
+
+                            {{ report.mode | title }}:
+
+                            {{ report.value }}
+
+                        </div>
+
+                    {% endif %}
+
+                    <p class="requests-total">
+
+                        Records displayed:
+                        {{ report.events | length }}
+
+                        · All timestamps in UTC
+
+                    </p>
+
+                    {% if report.events %}
+
+                        <div class="requests-table-wrapper">
+
+                            <table class="requests-table audit-table">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Timestamp (UTC)</th>
+                                        <th>Event</th>
+                                        <th>Outcome</th>
+                                        <th>Actor / Role</th>
+                                        <th>Subject</th>
+                                        <th>Resource</th>
+                                        <th>Reason</th>
+                                        <th>Trace ID</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    {% for event in report.events %}
+
+                                        <tr>
+
+                                            <td class="audit-timestamp">
+
+                                                {{ event.timestamp }}
+
+                                            </td>
+
+                                            <td>
+
+                                                {{ event.event_type }}
+
+                                            </td>
+
+                                            <td>
+
+                                                <span class="audit-status audit-status-{{ event.outcome }}">
+
+                                                    {{ event.outcome | title }}
+
+                                                </span>
+
+                                            </td>
+
+                                            <td>
+
+                                                {{ event.actor_id or "-" }}
+
+                                                {% if event.actor_role %}
+
+                                                    <span class="audit-actor-role">
+
+                                                        {{ event.actor_role | title }}
+
+                                                    </span>
+
+                                                {% endif %}
+
+                                            </td>
+
+                                            <td>
+
+                                                {{ event.subject_id or "-" }}
+
+                                            </td>
+
+                                            <td class="audit-id-cell">
+
+                                                {{ event.resource_id or "-" }}
+
+                                            </td>
+
+                                            <td>
+
+                                                {{ event.reason or "-" }}
+
+                                            </td>
+
+                                            <td class="audit-id-cell">
+
+                                                {{ event.trace_id }}
+
+                                                {% if report.mode != "trace" %}
+
+                                                    <form
+                                                        method="POST"
+                                                        action="{{ url_for('security.audit_dashboard') }}"
+                                                        class="audit-trace-form"
+                                                    >
+
+                                                        <input
+                                                            type="hidden"
+                                                            name="csrf_token"
+                                                            value="{{ csrf_token() }}"
+                                                        >
+
+                                                        <input
+                                                            type="hidden"
+                                                            name="mode"
+                                                            value="trace"
+                                                        >
+
+                                                        <input
+                                                            type="hidden"
+                                                            name="value"
+                                                            value="{{ event.trace_id }}"
+                                                        >
+
+                                                        <button
+                                                            type="submit"
+                                                            class="audit-trace-button"
+                                                        >
+
+                                                            Investigate trace
+
+                                                        </button>
+
+                                                    </form>
+
+                                                {% endif %}
+
+                                            </td>
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    {% else %}
+
+                        <p>No matching audit records found.</p>
+
+                    {% endif %}
+
+                    {% if report.truncated %}
+
+                        <div class="leave-notice">
+
+                            More matching records exist.
+                            Use a narrower filter when available.
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+            {% else %}
+
+                <section class="leave-panel audit-records">
+
+                    <div class="error-message">
+
+                        {{ report.get("message", "Unable to retrieve audit report.") }}
+
+                    </div>
+
+                </section>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

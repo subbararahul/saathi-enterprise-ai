@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Saathi Enterprise AI | Dashboard
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "sidebar.html" %}
+
+    <main class="dashboard-main">
+
+        <div class="topbar">
+
+            <span class="muted">
+
+                Employee workspace
+
+            </span>
+
+            <span class="authenticated">
+
+                Authenticated
+
+            </span>
+
+        </div>
+
+        <h1>
+
+            Welcome, {{ user.name }}
+
+        </h1>
+
+        <p class="muted">
+
+            Manage your workplace activities.
+
+        </p>
+
+        <div class="profile-grid">
+
+            <div class="profile-card">
+
+                <span>Employee ID</span>
+
+                <strong>{{ user.employee_id }}</strong>
+
+            </div>
+
+            <div class="profile-card">
+
+                <span>Account role</span>
+
+                <strong>
+
+                    {{ user.role | capitalize }}
+
+                </strong>
+
+            </div>
+
+            <div class="profile-card">
+
+                <span>Session status</span>
+
+                <strong class="success-text">
+
+                    Active
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <section class="services-card">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>My leave balance</h2>
+
+                    <p class="muted">
+
+                        Retrieve your current HR records.
+
+                    </p>
+
+                </div>
+
+                <form
+                    action="{{ url_for('workspace.balance') }}"
+                    method="POST"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        class="secondary-button"
+                        type="submit"
+                    >
+
+                        Refresh balance
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            {% if balance_result is defined
+               and balance_result
+               and not balance_result.ok %}
+
+                <div class="error-message">
+
+                    {{ balance_result.message }}
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="balance-grid">
+
+                <div class="balance-card">
+
+                    <p>Annual leave remaining</p>
+
+                    {% if balance_result is defined
+                       and balance_result
+                       and balance_result.ok %}
+
+                        <strong>
+
+                            {{ balance_result.annual_leave }}
+
+                        </strong>
+
+                        <span>days</span>
+
+                    {% else %}
+
+                        <strong>—</strong>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="balance-card">
+
+                    <p>Sick leave remaining</p>
+
+                    {% if balance_result is defined
+                       and balance_result
+                       and balance_result.ok %}
+
+                        <strong>
+
+                            {{ balance_result.sick_leave }}
+
+                        </strong>
+
+                        <span>days</span>
+
+                    {% else %}
+
+                        <strong>—</strong>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% if balance_result is defined
+               and balance_result
+               and balance_result.ok %}
+
+                <p class="source-note">
+
+                    Retrieved from the HR system via MCP.
+
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <section class="services-card assistant-entry">
+
+            <h2>Ask Saathi</h2>
+
+            <p class="muted">
+
+                Ask questions about company policies,
+                workplace information and leave balances.
+
+            </p>
+
+            <a
+                class="action-link"
+                href="{{ url_for('workspace.assistant') }}"
+            >
+
+                Open AI Assistant
+
+            </a>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

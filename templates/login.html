@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}
+Saathi Enterprise AI | Login
+{% endblock %}
+
+
+{% block content %}
+
+<main class="login-layout">
+
+    <section class="brand-panel">
+
+        <div class="brand">
+
+            <div class="brand-mark">S</div>
+
+            <span>Saathi.</span>
+
+        </div>
+
+        <div class="brand-content">
+
+            <p class="company-name">
+                NOVATECH SOLUTIONS
+            </p>
+
+            <h1>
+                Your intelligent
+                workplace assistant.
+            </h1>
+
+            <p class="brand-description">
+                Access company knowledge,
+                manage leave requests and
+                complete workplace tasks
+                through one secure platform.
+            </p>
+
+            <div class="brand-features">
+
+                <span>Company knowledge</span>
+
+                <span>Employee services</span>
+
+                <span>Secure workflows</span>
+
+            </div>
+
+        </div>
+
+        <p class="brand-footer">
+            Local enterprise AI workspace
+        </p>
+
+    </section>
+
+
+    <section class="login-panel">
+
+        <div class="login-card">
+
+            <div class="local-indicator">
+
+                <span class="status-dot"></span>
+
+                Local workspace
+
+            </div>
+
+            <h2>Welcome back</h2>
+
+            <p class="muted">
+                Sign in with your employee credentials.
+            </p>
+
+            {% if error %}
+
+                <div class="error-message" role="alert">
+
+                    {{ error }}
+
+                </div>
+
+            {% endif %}
+
+            <form
+                method="POST"
+                action="{{ url_for('login') }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <label for="employee_id">
+
+                    Employee ID
+
+                </label>
+
+                <input
+                    id="employee_id"
+                    name="employee_id"
+                    type="text"
+                    placeholder="EMP001"
+                    autocomplete="username"
+                    maxlength="30"
+                    required
+                >
+
+                <label for="password">
+
+                    Password
+
+                </label>
+
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                >
+
+                    Sign in
+
+                </button>
+
+            </form>
+
+            <p class="login-footer">
+
+                Authorized NovaTech employees only.
+
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

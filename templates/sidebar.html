@@ -1,0 +1,109 @@
+<aside class="sidebar">
+
+    <div class="brand">
+
+        <div class="brand-mark">
+            S
+        </div>
+
+        <h2>Saathi.</h2>
+
+    </div>
+
+    <div class="company-name">
+
+        NovaTech Solutions
+
+    </div>
+
+    <nav class="navigation">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="nav-link {% if request.endpoint in ['dashboard', 'workspace.balance'] %}active{% endif %}">
+
+            Overview
+
+        </a>
+
+        <a href="{{ url_for('workspace.assistant') }}"
+           class="nav-link {% if request.endpoint == 'workspace.assistant' %}active{% endif %}">
+
+            AI Assistant
+
+        </a>
+
+        <a href="{{ url_for('workspace.leave') }}"
+           class="nav-link {% if request.endpoint in ['workspace.leave', 'workspace.leave_confirmation'] %}active{% endif %}">
+
+            Apply for Leave
+
+        </a>
+
+        <a href="{{ url_for('workspace.leave_requests') }}"
+           class="nav-link {% if request.endpoint == 'workspace.leave_requests' %}active{% endif %}">
+
+            My Leave Requests
+
+        </a>
+
+        {% if user.role == "manager" %}
+
+            <a href="{{ url_for('workspace.manager') }}"
+               class="nav-link {% if request.endpoint in ['workspace.manager', 'workspace.manager_review', 'workspace.manager_confirmation'] %}active{% endif %}">
+
+                Manager Workspace
+
+            </a>
+
+        {% endif %}
+
+        {% if can_view_audit(user) %}
+
+            <a href="{{ url_for('security.audit_dashboard') }}"
+               class="nav-link {% if request.endpoint == 'security.audit_dashboard' %}active{% endif %}">
+
+                Security Centre
+
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+        <div class="user-info">
+
+            <strong>{{ user.name }}</strong>
+
+            <p>{{ user.employee_id }}</p>
+
+            <p>{{ user.role | title }}</p>
+
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('logout') }}"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button
+                type="submit"
+                class="logout-button"
+            >
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>

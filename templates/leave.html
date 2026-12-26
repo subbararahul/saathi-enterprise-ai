@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}
+Apply for Leave | Saathi
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    {% include "sidebar.html" %}
+
+    <main class="leave-main">
+
+        <div class="leave-content">
+
+            <header class="leave-heading">
+
+                <h1>Apply for leave</h1>
+
+                <p>
+                    Prepare and review your leave application.
+                </p>
+
+            </header>
+
+            {% if result and result.get("ok") and result.get("stage") == "preview" %}
+
+                {% set preview = result["preview"] %}
+
+                <section class="leave-panel">
+
+                    <span class="leave-pending-label">
+                        Awaiting confirmation
+                    </span>
+
+                    <h2>Review your application</h2>
+
+                    <dl class="leave-details">
+
+                        <div>
+                            <dt>Employee</dt>
+                            <dd>{{ preview.employee_name }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Leave type</dt>
+                            <dd>{{ preview.leave_type | title }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Start date</dt>
+                            <dd>{{ preview.start_date }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>End date</dt>
+                            <dd>{{ preview.end_date }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Requested days</dt>
+                            <dd>{{ preview.requested_days }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Available balance</dt>
+                            <dd>{{ preview.available_balance }} days</dd>
+                        </div>
+
+                        <div>
+                            <dt>Balance after approval</dt>
+                            <dd>
+                                {{ preview.balance_after_approval }} days
+                            </dd>
+                        </div>
+
+                    </dl>
+
+                    <div class="leave-notice">
+
+                        No leave request has been submitted yet.
+
+                        Confirm your application to send it
+                        for manager approval. This preview
+                        expires after five minutes.
+
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('workspace.leave_confirmation') }}"
+                        class="leave-confirm-actions"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="ticket"
+                            value="{{ result.ticket }}"
+                        >
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="confirm"
+                            class="primary-button"
+                        >
+                            Confirm and submit
+                        </button>
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="cancel"
+                            class="secondary-button"
+                        >
+                            Cancel application
+                        </button>
+
+                    </form>
+
+                </section>
+
+            {% elif confirmation_attempted %}
+
+                <section class="leave-panel">
+
+                    {% if result.get("ok") %}
+
+                        <div class="leave-success">
+
+                            <h2>Application submitted</h2>
+
+                            <p>
+                                {{ result.get("message", "Leave request submitted.") }}
+                            </p>
+
+                        </div>
+
+                        <dl class="leave-details">
+
+                            <div>
+                                <dt>Request ID</dt>
+                                <dd class="leave-request-id">
+                                    {{ result.get("request_id", "") }}
+                                </dd>
+                            </div>
+
+                            <div>
+                                <dt>Status</dt>
+                                <dd>
+                                    {{ result.get("status", "pending") | title }}
+                                </dd>
+                            </div>
+
+                        </dl>
+
+                        <p class="leave-notice">
+
+                            Your leave balance will be updated
+                            after manager approval.
+
+                        </p>
+
+                    {% else %}
+
+                        <div class="leave-notice">
+
+                            <h2>Application result</h2>
+
+                            <p>
+                                {{ result.get("message", result.get("error", "Unable to complete the application.")) }}
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if result.get("request_audit_warning") %}
+
+                        <div class="leave-notice">
+
+                            {{ result.request_audit_warning }}
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if result.get("audit_recorded") is sameas false %}
+
+                        <div class="leave-notice">
+
+                            Audit recording could not be confirmed.
+                            Check the request status before retrying.
+
+                        </div>
+
+                    {% endif %}
+
+                    <div class="leave-confirm-actions">
+
+                        <a
+                            href="{{ url_for('dashboard') }}"
+                            class="secondary-button"
+                        >
+                            Back to overview
+                        </a>
+
+                    </div>
+
+                </section>
+
+            {% else %}
+
+                <section class="leave-panel">
+
+                    <h2>Leave application details</h2>
+
+                    {% if result %}
+
+                        <div class="error-message">
+
+                            {{ result.get("message", result.get("error", "Unable to prepare leave application.")) }}
+
+                        </div>
+
+                    {% endif %}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('workspace.leave') }}"
+                        class="leave-form"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <div class="leave-field">
+
+                            <label for="leave_type">
+                                Leave type
+                            </label>
+
+                            <select
+                                id="leave_type"
+                                name="leave_type"
+                                required
+                            >
+
+                                <option value="">
+                                    Select leave type
+                                </option>
+
+                                <option value="annual">
+                                    Annual leave
+                                </option>
+
+                                <option value="sick">
+                                    Sick leave
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="leave-date-grid">
+
+                            <div class="leave-field">
+
+                                <label for="start_date">
+                                    Start date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="start_date"
+                                    name="start_date"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="leave-field">
+
+                                <label for="end_date">
+                                    End date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="end_date"
+                                    name="end_date"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            Review application
+                        </button>
+
+                    </form>
+
+                </section>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}
